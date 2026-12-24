@@ -62,6 +62,7 @@ import org.eclipse.milo.opcua.stack.core.types.builtin.QualifiedName;
 import org.eclipse.milo.opcua.stack.core.types.builtin.StatusCode;
 import org.eclipse.milo.opcua.stack.core.types.builtin.Variant;
 import org.eclipse.milo.opcua.stack.core.types.builtin.XmlElement;
+import org.eclipse.milo.opcua.stack.core.types.builtin.unsigned.UByte;
 import org.eclipse.milo.opcua.stack.core.types.builtin.unsigned.UInteger;
 import org.eclipse.milo.opcua.stack.core.types.enumerated.StructureType;
 import org.eclipse.milo.opcua.stack.core.types.structured.AccessLevelExType;
@@ -106,6 +107,10 @@ import org.xml.sax.SAXException;
  * all selected nodes are installed and Variable value decoding has been attempted. Direct callers
  * must add the merged model's namespace URIs to the server namespace table before loading; {@link
  * NodeSetAddressSpace} performs that setup automatically.
+ *
+ * <p>A Variable gets its AccessLevel as UserAccessLevel too, whatever UserAccessLevel the file has.
+ * Only a Variable with RolePermissions keeps the one from the file, which is read-only by default.
+ * An application that knows which users may write sets the attribute after loading.
  */
 public class NodeSetNodeLoader {
 
@@ -509,7 +514,7 @@ public class NodeSetNodeLoader {
               newArrayDimensions(variable.getArrayDimensions()));
 
       variableNode.setAccessLevel(ubyte(variable.getAccessLevel()));
-      variableNode.setUserAccessLevel(ubyte(variable.getUserAccessLevel()));
+      variableNode.setUserAccessLevel(userAccessLevel(variable));
       variableNode.setMinimumSamplingInterval(variable.getMinimumSamplingInterval());
       variableNode.setHistorizing(variable.isHistorizing());
       variableNode.setAccessLevelEx(new AccessLevelExType(uint(variable.getAccessLevel())));
@@ -533,7 +538,7 @@ public class NodeSetNodeLoader {
           variable.getValueRank(),
           newArrayDimensions(variable.getArrayDimensions()),
           ubyte(variable.getAccessLevel()),
-          ubyte(variable.getUserAccessLevel()),
+          userAccessLevel(variable),
           variable.getMinimumSamplingInterval(),
           variable.isHistorizing(),
           new AccessLevelExType(uint(variable.getAccessLevel())));
@@ -972,6 +977,21 @@ public class NodeSetNodeLoader {
     }
 
     return new org.eclipse.milo.opcua.stack.core.types.builtin.LocalizedText(locale, text);
+  }
+
+  /**
+   * Works out what users can do with the Value of a Variable.
+   *
+   * <p>OPC 10000-6 F.8 says that the UserAccessLevel of a file is not used. By default, it would
+   * make every Variable read-only, so a Variable gets its AccessLevel. One with RolePermissions,
+   * which limit what users can do, keeps the value of the file.
+   */
+  private static UByte userAccessLevel(UAVariable variable) {
+    ListOfRolePermissions rolePermissions = variable.getRolePermissions();
+    boolean isForAllUsers =
+        rolePermissions == null || rolePermissions.getRolePermission().isEmpty();
+
+    return ubyte(isForAllUsers ? variable.getAccessLevel() : variable.getUserAccessLevel());
   }
 
   private RolePermissionType[] newRolePermissionTypeArray(
