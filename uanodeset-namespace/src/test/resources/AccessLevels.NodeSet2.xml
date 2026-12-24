@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UANodeSet xmlns="http://opcfoundation.org/UA/2011/03/UANodeSet.xsd"
+  xmlns:uax="http://opcfoundation.org/UA/2008/02/Types.xsd">
+  <NamespaceUris>
+    <Uri>urn:uanodeset:test:access-levels</Uri>
+  </NamespaceUris>
+  <Models>
+    <Model ModelUri="urn:uanodeset:test:access-levels" Version="1.0.0"
+      PublicationDate="2026-12-23T00:00:00Z">
+      <RequiredModel ModelUri="http://opcfoundation.org/UA/" Version="1.05.04"
+        PublicationDate="2024-12-01T00:00:00Z"/>
+    </Model>
+  </Models>
+  <Aliases/>
+  <!-- Milo has no class for this type, so the loader creates its instances as plain Variables. -->
+  <UAVariableType NodeId="ns=1;i=1000" BrowseName="1:SetpointType" DataType="i=1">
+    <DisplayName>SetpointType</DisplayName>
+    <References>
+      <Reference IsForward="false" ReferenceType="i=45">i=63</Reference>
+    </References>
+  </UAVariableType>
+  <UAVariable NodeId="ns=1;i=2000" BrowseName="1:Writable" DataType="i=1" AccessLevel="3">
+    <DisplayName>Writable</DisplayName>
+    <References>
+      <Reference ReferenceType="i=40">i=63</Reference>
+    </References>
+    <Value>
+      <uax:Boolean>true</uax:Boolean>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=2001" BrowseName="1:WritableSetpoint" DataType="i=1" AccessLevel="3">
+    <DisplayName>WritableSetpoint</DisplayName>
+    <References>
+      <Reference ReferenceType="i=40">ns=1;i=1000</Reference>
+    </References>
+    <Value>
+      <uax:Boolean>true</uax:Boolean>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=2002" BrowseName="1:WritableWithUserAccessLevel" DataType="i=1"
+    AccessLevel="3" UserAccessLevel="1">
+    <DisplayName>WritableWithUserAccessLevel</DisplayName>
+    <References>
+      <Reference ReferenceType="i=40">i=63</Reference>
+    </References>
+    <Value>
+      <uax:Boolean>true</uax:Boolean>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=2003" BrowseName="1:ReadOnly" DataType="i=1">
+    <DisplayName>ReadOnly</DisplayName>
+    <References>
+      <Reference ReferenceType="i=40">i=63</Reference>
+    </References>
+    <Value>
+      <uax:Boolean>true</uax:Boolean>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=2004" BrowseName="1:WritableForSomeRoles" DataType="i=1"
+    AccessLevel="3">
+    <DisplayName>WritableForSomeRoles</DisplayName>
+    <References>
+      <Reference ReferenceType="i=40">i=63</Reference>
+    </References>
+    <RolePermissions>
+      <RolePermission Permissions="96">i=15704</RolePermission>
+    </RolePermissions>
+    <Value>
+      <uax:Boolean>true</uax:Boolean>
+    </Value>
+  </UAVariable>
+  <UAVariable NodeId="ns=1;i=2005" BrowseName="1:SetpointForSomeRoles" DataType="i=1"
+    AccessLevel="3">
+    <DisplayName>SetpointForSomeRoles</DisplayName>
+    <References>
+      <Reference ReferenceType="i=40">ns=1;i=1000</Reference>
+    </References>
+    <RolePermissions>
+      <RolePermission Permissions="96">i=15704</RolePermission>
+    </RolePermissions>
+    <Value>
+      <uax:Boolean>true</uax:Boolean>
+    </Value>
+  </UAVariable>
+</UANodeSet>
